@@ -4,7 +4,8 @@ import urllib.parse
 # ==============================
 # KONSTANTA (DRY PRINCIPLE)
 # ==============================
-BASE_URL = "https://wa.me/"
+class Config:
+    BASE_URL = "https://wa.me/"
 
 
 # ==============================
@@ -22,58 +23,72 @@ def get_user_input():
 # ==============================
 # VALIDATION (SRP: hanya validasi)
 # ==============================
-def validate_input(phone_number, message):
-    """
-    Memastikan input tidak kosong dan nomor valid
-    """
-    if not phone_number or not message:
-        print("Error: Input tidak boleh kosong!")
-        return False
-
+def validate_phone_number(phone_number):
+    if not phone_number:
+        return "Nomor tidak boleh kosong"
     if not phone_number.isdigit():
-        print("Error: Nomor harus berupa angka!")
-        return False
+        return "Nomor harus berupa angka"
+    return None
 
-    return True
+
+def validate_message(message):
+    if not message:
+        return "Pesan tidak boleh kosong"
+    return None
+
+
+def validate_input(phone_number, message):
+    errors = []
+
+    phone_error = validate_phone_number(phone_number)
+    if phone_error:
+        errors.append(phone_error)
+
+    message_error = validate_message(message)
+    if message_error:
+        errors.append(message_error)
+
+    return errors
 
 
 # ==============================
 # PROCESS (SRP: hanya proses)
 # ==============================
 def create_whatsapp_url(phone_number, message):
-    """
-    Membuat URL WhatsApp dengan encoding pesan
-    """
     encoded_message = urllib.parse.quote(message)
-    whatsapp_url = f"{BASE_URL}{phone_number}?text={encoded_message}"
-    return whatsapp_url
-
-
+    return f"{Config.BASE_URL}{phone_number}?text={encoded_message}"
+    
 # ==============================
 # OUTPUT (SRP: hanya output)
 # ==============================
 def open_whatsapp(url):
-    """
-    Membuka WhatsApp di browser
-    """
-    print("Membuka WhatsApp...")
     webbrowser.open(url)
+
+
+def show_errors(errors):
+    for error in errors:
+        print(f"Error: {error}")
 
 
 # ==============================
 # MAIN (STRUCTURE PRINCIPLE)
 # ==============================
+def get_user_input():
+    phone_number = input("Masukkan nomor tujuan: ").strip()
+    message = input("Masukkan pesan: ").strip()
+    return phone_number, message
+
+
 def main():
-    """
-    Fungsi utama program
-    """
     phone_number, message = get_user_input()
 
-    if not validate_input(phone_number, message):
+    errors = validate_input(phone_number, message)
+    if errors:
+        show_errors(errors)
         return
 
-    whatsapp_url = create_whatsapp_url(phone_number, message)
-    open_whatsapp(whatsapp_url)
+    url = create_whatsapp_url(phone_number, message)
+    open_whatsapp(url)
 
     print("Program selesai!")
 
