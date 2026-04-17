@@ -1,0 +1,85 @@
+import webbrowser
+import urllib.parse
+
+# ==============================
+# KONSTANTA (DRY PRINCIPLE)
+# ==============================
+BASE_URL = "https://wa.me/"
+
+
+# ==============================
+# INPUT (SRP: hanya untuk input)
+# ==============================
+def get_user_input():
+    """
+    Mengambil input nomor dan pesan dari pengguna
+    """
+    phone_number = input("Masukkan nomor tujuan: ").strip()
+    message = input("Masukkan pesan: ").strip()
+    return phone_number, message
+
+
+# ==============================
+# VALIDATION (SRP: hanya validasi)
+# ==============================
+def validate_input(phone_number, message):
+    """
+    Memastikan input tidak kosong dan nomor valid
+    """
+    if not phone_number or not message:
+        print("Error: Input tidak boleh kosong!")
+        return False
+
+    if not phone_number.isdigit():
+        print("Error: Nomor harus berupa angka!")
+        return False
+
+    return True
+
+
+# ==============================
+# PROCESS (SRP: hanya proses)
+# ==============================
+def create_whatsapp_url(phone_number, message):
+    """
+    Membuat URL WhatsApp dengan encoding pesan
+    """
+    encoded_message = urllib.parse.quote(message)
+    whatsapp_url = f"{BASE_URL}{phone_number}?text={encoded_message}"
+    return whatsapp_url
+
+
+# ==============================
+# OUTPUT (SRP: hanya output)
+# ==============================
+def open_whatsapp(url):
+    """
+    Membuka WhatsApp di browser
+    """
+    print("Membuka WhatsApp...")
+    webbrowser.open(url)
+
+
+# ==============================
+# MAIN (STRUCTURE PRINCIPLE)
+# ==============================
+def main():
+    """
+    Fungsi utama program
+    """
+    phone_number, message = get_user_input()
+
+    if not validate_input(phone_number, message):
+        return
+
+    whatsapp_url = create_whatsapp_url(phone_number, message)
+    open_whatsapp(whatsapp_url)
+
+    print("Program selesai!")
+
+
+# ==============================
+# ENTRY POINT
+# ==============================
+if __name__ == "__main__":
+    main()
